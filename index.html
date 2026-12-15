@@ -574,6 +574,28 @@
     color: var(--ok);
   }
 
+
+  .med-card.skipped {
+    background: #f3f4f6;
+    border-color: #d0d5dd;
+    opacity: 0.78;
+  }
+  .skip-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .med-card.skipped .skip-btn {
+    background: #e9ecef;
+    color: #343a40;
+  }
+
   .toast {
     position: fixed;
     bottom: 24px;
@@ -843,12 +865,15 @@
         const medList = document.getElementById("medList");
         medList.innerHTML = "";
         let takenCount = 0;
+        let activeCount = 0;
 
         meds.forEach((name, idx) => {
           const rec = dayMap[name];
-          if (rec) takenCount++;
+          const isSkipped = rec === "__SKIP__";
+          if (!isSkipped) activeCount++;
+          if (rec && !isSkipped) takenCount++;
           const card = document.createElement("div");
-          card.className = "med-card" + (rec ? " taken" : "");
+          card.className = "med-card" + (isSkipped ? " skipped" : (rec ? " taken" : ""));
 
           const top = document.createElement("div");
           top.className = "med-top";
@@ -858,35 +883,61 @@
           const mBtns = document.createElement("div");
           mBtns.className = "med-mini-btns";
 
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "skip-btn";
+          sBtn.textContent = isSkipped ? "다시 켜기" : "오늘은 없음";
+          sBtn.onclick = () => {
+            const map = getMedDay(currentDate);
+            if (map[name] === "__SKIP__") {
+              delete map[name];
+              showToast("다시 켰어요!");
+            } else {
+              map[name] = "__SKIP__";
+              showToast("오늘은 없는 약으로 뺐어요");
+            }
+            saveMedDay(currentDate, map);
+            renderAll();
+          };
+
           const eBtn = document.createElement("button");
           eBtn.type = "button";
           eBtn.className = "mini-icon-btn";
           eBtn.textContent = "✏️";
           eBtn.onclick = () => openEdit({ kind: "med", idx }, name);
 
+          mBtns.appendChild(sBtn);
           mBtns.appendChild(eBtn);
           top.appendChild(nm);
           top.appendChild(mBtns);
 
-          const chk = document.createElement("button");
-          chk.type = "button";
-          chk.className = "med-check-btn";
-          chk.textContent = rec ? ("⭕ 먹었어요 (" + rec + ") · 누르면 취소") : "누르면 '먹었어요' 기록";
-          chk.onclick = () => {
-            const map = getMedDay(currentDate);
-            if (map[name]) {
-              delete map[name];
-              showToast("기록을 취소했어요");
-            } else {
-              map[name] = nowTimeText();
-              showToast("⭕ 잘 드셨어요!");
-            }
-            saveMedDay(currentDate, map);
-            renderAll();
-          };
+          if (!isSkipped) {
+            const chk = document.createElement("button");
+            chk.type = "button";
+            chk.className = "med-check-btn";
+            chk.textContent = rec ? ("⭕ 먹었어요 (" + rec + ") · 누르면 취소") : "누르면 '먹었어요' 기록";
+            chk.onclick = () => {
+              const map = getMedDay(currentDate);
+              if (map[name] && map[name] !== "__SKIP__") {
+                delete map[name];
+                showToast("기록을 취소했어요");
+              } else {
+                map[name] = nowTimeText();
+                showToast("⭕ 잘 드셨어요!");
+              }
+              saveMedDay(currentDate, map);
+              renderAll();
+            };
+            card.appendChild(top);
+            card.appendChild(chk);
+          } else {
+            const skTxt = document.createElement("div");
+            skTxt.style.cssText = "font-size:15.5px;font-weight:700;color:#666;";
+            skTxt.textContent = "🌿 오늘은 이 약이 없어요";
+            card.appendChild(top);
+            card.appendChild(skTxt);
+          }
 
-          card.appendChild(top);
-          card.appendChild(chk);
           medList.appendChild(card);
         });
         const isRestDay = sGet("rest_" + currentDate) === "1";
@@ -896,7 +947,7 @@
           restDayBtn.textContent = isRestDay ? "🌿 오늘은 약 없는 날이에요 (누르면 해제)" : "🌿 오늘 약 없는 날로 표시";
         }
         medList.classList.toggle("hidden", isRestDay);
-        document.getElementById("medBadge").textContent = isRestDay ? "약 없는 날" : (takenCount + " / " + meds.length);
+        document.getElementById("medBadge").textContent = isRestDay ? "약 없는 날" : (takenCount + " / " + activeCount);
 
         const pBanner = document.getElementById("pendingBanner");
         if (pBanner) {
