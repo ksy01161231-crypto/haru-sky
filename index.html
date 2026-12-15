@@ -1299,13 +1299,7 @@
         unlockAudio();
         if (sGet("alarm_on") === "1") {
           sSet("alarm_on", "0");
-          document.getElementById("restDayBtn").onclick = () => {
-        const cur = sGet("rest_" + currentDate) === "1";
-        sSet("rest_" + currentDate, cur ? "0" : "1");
-        renderAll();
-        showToast(cur ? "약 체크를 다시 켰어요!" : "오늘은 약 없는 날로 표시했어요 🌿");
-      };
-      updateMedAlarmBtn();
+          updateMedAlarmBtn();
           showToast("약 알림을 껐어요");
           return;
         }
@@ -1317,6 +1311,12 @@
             Promise.resolve(Notification.requestPermission()).catch(() => {});
           }
         } catch (e) {}
+      };
+      document.getElementById("restDayBtn").onclick = () => {
+        const cur = sGet("rest_" + currentDate) === "1";
+        sSet("rest_" + currentDate, cur ? "0" : "1");
+        renderAll();
+        showToast(cur ? "약 체크를 다시 켰어요!" : "오늘은 약 없는 날로 표시했어요 🌿");
       };
       updateMedAlarmBtn();
       setInterval(checkMedAlarms, 20000);
