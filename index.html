@@ -915,7 +915,18 @@
             const chk = document.createElement("button");
             chk.type = "button";
             chk.className = "med-check-btn";
-            chk.textContent = rec ? ("⭕ 먹었어요 (" + rec + ") · 누르면 취소") : "누르면 '먹었어요' 기록";
+            if (rec) {
+              chk.innerHTML = "";
+              const l1 = document.createElement("div");
+              l1.textContent = "⭕ 먹었어요 (" + rec + ")";
+              const l2 = document.createElement("div");
+              l2.style.cssText = "font-size:14px;font-weight:700;opacity:0.9;margin-top:3px;";
+              l2.textContent = "(누르면 취소)";
+              chk.appendChild(l1);
+              chk.appendChild(l2);
+            } else {
+              chk.textContent = "누르면 '먹었어요' 기록";
+            }
             chk.onclick = () => {
               const map = getMedDay(currentDate);
               if (map[name] && map[name] !== "__SKIP__") {
