@@ -612,7 +612,7 @@
         <p class="med-guide">약을 드신 뒤 아래 버튼을 누르시면 드신 시간이 바로 기록돼요.</p>
         <div class="alarm-box">
           <button type="button" class="alarm-toggle-btn" id="medAlarmBtn">🔕 약 알림 켜기</button>
-          <span class="alarm-times-txt">아침 8:30 · 점심 12:30 · 저녁 6:30 · 밤 9:40</span>
+          <span class="alarm-times-txt">아침 7:00 · 점심 12:30 · 저녁 6:30 · 밤 9:40</span>
         </div>
         <div class="med-list" id="medList"></div>
 
@@ -876,7 +876,7 @@
           const isToday = currentDate === dateStr(nowD);
           const hmNow = nowD.getHours() * 60 + nowD.getMinutes();
           const dueSlots = [
-            { min: 8 * 60 + 30, match: "아침" },
+            { min: 7 * 60, match: "아침" },
             { min: 12 * 60 + 30, match: "점심" },
             { min: 18 * 60 + 30, match: "저녁" },
             { min: 21 * 60 + 40, match: "자기" }
@@ -1115,7 +1115,7 @@
       };
 
 
-      // 약 먹기 시간 알림 (아침 8:30, 점심 12:30, 저녁 18:30, 밤 21:40)
+      // 약 먹기 시간 알림 (아침 7:00, 점심 12:30, 저녁 18:30, 밤 21:40)
       const medAlarmBtn = document.getElementById("medAlarmBtn");
       let audioCtx = null;
       function unlockAudio() {
@@ -1193,7 +1193,7 @@
         const today = dateStr(now);
         const hm = now.getHours() * 60 + now.getMinutes();
         const slots = [
-          { key: "morning", label: "🌅 아침 약", min: 8 * 60 + 30, match: "아침" },
+          { key: "morning", label: "🌅 아침 약", min: 7 * 60, match: "아침" },
           { key: "lunch",   label: "☀️ 점심 약", min: 12 * 60 + 30, match: "점심" },
           { key: "dinner",  label: "🌙 저녁 약", min: 18 * 60 + 30, match: "저녁" },
           { key: "night",   label: "🛏️ 자기 전 약", min: 21 * 60 + 40, match: "자기" }
