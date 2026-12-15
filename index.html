@@ -642,7 +642,6 @@
 
     <!-- 1. 약 먹기 페이지 -->
     <section class="panel active" id="panel-meds">
-      <div class="pending-banner hidden" id="pendingBanner"></div>
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">💊 오늘 약 드셨나요?</h2>
@@ -959,34 +958,6 @@
         }
         medList.classList.toggle("hidden", isRestDay);
         document.getElementById("medBadge").textContent = isRestDay ? "약 없는 날" : (takenCount + " / " + activeCount);
-
-        const pBanner = document.getElementById("pendingBanner");
-        if (pBanner) {
-          const nowD = new Date();
-          const isToday = currentDate === dateStr(nowD);
-          const hmNow = nowD.getHours() * 60 + nowD.getMinutes();
-          const dueSlots = [
-            { min: 7 * 60, match: "아침" },
-            { min: 12 * 60 + 30, match: "점심" },
-            { min: 18 * 60 + 30, match: "저녁" },
-            { min: 21 * 60 + 40, match: "자기" }
-          ];
-          const missed = [];
-          if (isToday && !isRestDay) {
-            dueSlots.forEach(sl => {
-              if (hmNow >= sl.min) {
-                const target = meds.find(m => m.includes(sl.match));
-                if (target && !dayMap[target]) missed.push(target);
-              }
-            });
-          }
-          if (missed.length) {
-            pBanner.textContent = "💊 아직 안 드신 약이 있어요: " + missed.join(", ");
-            pBanner.classList.remove("hidden");
-          } else {
-            pBanner.classList.add("hidden");
-          }
-        }
 
         const mTrash = getTrash("med");
         const medUndoBtn = document.getElementById("medUndoBtn");
