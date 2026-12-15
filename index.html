@@ -1289,7 +1289,26 @@
         unlockAudio();
         if (sGet("alarm_on") === "1") {
           sSet("alarm_on", "0");
-          const DEFAULT_ALARM_TIMES = { morning: "07:00", lunch: "12:30", dinner: "18:30", night: "21:40" };
+          updateMedAlarmBtn();
+          showToast("약 알림을 껐어요");
+          return;
+        }
+        sSet("alarm_on", "1");
+        updateMedAlarmBtn();
+        fireMedNoti("🔔 약 알림이 켜졌어요!", "아침·점심·저녁·밤 시간에 알려 드려요!", "haru-test");
+        try {
+          if ("Notification" in window && Notification.permission !== "granted" && typeof Notification.requestPermission === "function") {
+            Promise.resolve(Notification.requestPermission()).catch(() => {});
+          }
+        } catch (e) {}
+      };
+      document.getElementById("restDayBtn").onclick = () => {
+        const cur = sGet("rest_" + currentDate) === "1";
+        sSet("rest_" + currentDate, cur ? "0" : "1");
+        renderAll();
+        showToast(cur ? "약 체크를 다시 켰어요!" : "오늘은 약 없는 날로 표시했어요 🌿");
+      };
+      const DEFAULT_ALARM_TIMES = { morning: "07:00", lunch: "12:30", dinner: "18:30", night: "21:40" };
       function getAlarmTimes() {
         try {
           const raw = sGet("alarm_times");
@@ -1343,25 +1362,6 @@
         checkMedAlarms();
       };
 
-      updateMedAlarmBtn();
-          showToast("약 알림을 껐어요");
-          return;
-        }
-        sSet("alarm_on", "1");
-        updateMedAlarmBtn();
-        fireMedNoti("🔔 약 알림이 켜졌어요!", "아침·점심·저녁·밤 시간에 알려 드려요!", "haru-test");
-        try {
-          if ("Notification" in window && Notification.permission !== "granted" && typeof Notification.requestPermission === "function") {
-            Promise.resolve(Notification.requestPermission()).catch(() => {});
-          }
-        } catch (e) {}
-      };
-      document.getElementById("restDayBtn").onclick = () => {
-        const cur = sGet("rest_" + currentDate) === "1";
-        sSet("rest_" + currentDate, cur ? "0" : "1");
-        renderAll();
-        showToast(cur ? "약 체크를 다시 켰어요!" : "오늘은 약 없는 날로 표시했어요 🌿");
-      };
       updateMedAlarmBtn();
       setInterval(checkMedAlarms, 20000);
       setTimeout(checkMedAlarms, 1500);
