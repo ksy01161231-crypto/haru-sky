@@ -554,6 +554,26 @@
     line-height: 1.45;
   }
 
+
+  .rest-day-btn {
+    width: 100%;
+    border: 2px dashed var(--line);
+    background: #fff;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 800;
+    padding: 11px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .rest-day-btn.active {
+    background: #eef9f1;
+    border: 2px solid var(--ok-border);
+    color: var(--ok);
+  }
+
   .toast {
     position: fixed;
     bottom: 24px;
@@ -614,6 +634,7 @@
           <button type="button" class="alarm-toggle-btn" id="medAlarmBtn">🔕 약 알림 켜기</button>
           <span class="alarm-times-txt">아침 7:00 · 점심 12:30 · 저녁 6:30 · 밤 9:40</span>
         </div>
+        <button type="button" class="rest-day-btn" id="restDayBtn">🌿 오늘 약 없는 날로 표시</button>
         <div class="med-list" id="medList"></div>
 
         <form class="add-form" id="medForm">
@@ -868,7 +889,14 @@
           card.appendChild(chk);
           medList.appendChild(card);
         });
-        document.getElementById("medBadge").textContent = takenCount + " / " + meds.length;
+        const isRestDay = sGet("rest_" + currentDate) === "1";
+        const restDayBtn = document.getElementById("restDayBtn");
+        if (restDayBtn) {
+          restDayBtn.classList.toggle("active", isRestDay);
+          restDayBtn.textContent = isRestDay ? "🌿 오늘은 약 없는 날이에요 (누르면 해제)" : "🌿 오늘 약 없는 날로 표시";
+        }
+        medList.classList.toggle("hidden", isRestDay);
+        document.getElementById("medBadge").textContent = isRestDay ? "약 없는 날" : (takenCount + " / " + meds.length);
 
         const pBanner = document.getElementById("pendingBanner");
         if (pBanner) {
@@ -882,7 +910,7 @@
             { min: 21 * 60 + 40, match: "자기" }
           ];
           const missed = [];
-          if (isToday) {
+          if (isToday && !isRestDay) {
             dueSlots.forEach(sl => {
               if (hmNow >= sl.min) {
                 const target = meds.find(m => m.includes(sl.match));
@@ -1191,6 +1219,7 @@
         if (sGet("alarm_on") !== "1") return;
         const now = new Date();
         const today = dateStr(now);
+        if (sGet("rest_" + today) === "1") return;
         const hm = now.getHours() * 60 + now.getMinutes();
         const slots = [
           { key: "morning", label: "🌅 아침 약", min: 7 * 60, match: "아침" },
@@ -1219,7 +1248,13 @@
         unlockAudio();
         if (sGet("alarm_on") === "1") {
           sSet("alarm_on", "0");
-          updateMedAlarmBtn();
+          document.getElementById("restDayBtn").onclick = () => {
+        const cur = sGet("rest_" + currentDate) === "1";
+        sSet("rest_" + currentDate, cur ? "0" : "1");
+        renderAll();
+        showToast(cur ? "약 체크를 다시 켰어요!" : "오늘은 약 없는 날로 표시했어요 🌿");
+      };
+      updateMedAlarmBtn();
           showToast("약 알림을 껐어요");
           return;
         }
