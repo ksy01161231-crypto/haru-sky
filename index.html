@@ -652,8 +652,11 @@
         </div>
         <p class="med-guide">약을 드신 뒤 아래 버튼을 누르시면 드신 시간이 바로 기록돼요.</p>
         <div class="alarm-box">
-          <button type="button" class="alarm-toggle-btn" id="medAlarmBtn">🔕 약 알림 켜기</button>
-          <span class="alarm-times-txt">아침 7:00 · 점심 12:30 · 저녁 6:30 · 밤 9:40</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; width:100%;">
+            <button type="button" class="alarm-toggle-btn" id="medAlarmBtn">🔕 약 알림 켜기</button>
+            <button type="button" class="alarm-toggle-btn" id="editAlarmTimeBtn">⏰ 시간 바꾸기</button>
+          </div>
+          <span class="alarm-times-txt" id="alarmTimesTxt">아침 07:00 · 점심 12:30 · 저녁 18:30 · 밤 21:40</span>
         </div>
         <button type="button" class="rest-day-btn" id="restDayBtn">🌿 오늘 약 없는 날로 표시</button>
         <div class="med-list" id="medList"></div>
@@ -1254,11 +1257,16 @@
         const today = dateStr(now);
         if (sGet("rest_" + today) === "1") return;
         const hm = now.getHours() * 60 + now.getMinutes();
+        const at = getAlarmTimes();
+        const toMin = (hhmm) => {
+          const [h, m] = (hhmm || "07:00").split(":").map(Number);
+          return (h || 0) * 60 + (m || 0);
+        };
         const slots = [
-          { key: "morning", label: "🌅 아침 약", min: 7 * 60, match: "아침" },
-          { key: "lunch",   label: "☀️ 점심 약", min: 12 * 60 + 30, match: "점심" },
-          { key: "dinner",  label: "🌙 저녁 약", min: 18 * 60 + 30, match: "저녁" },
-          { key: "night",   label: "🛏️ 자기 전 약", min: 21 * 60 + 40, match: "자기" }
+          { key: "morning", label: "🌅 아침 약", min: toMin(at.morning), match: "아침" },
+          { key: "lunch",   label: "☀️ 점심 약", min: toMin(at.lunch), match: "점심" },
+          { key: "dinner",  label: "🌙 저녁 약", min: toMin(at.dinner), match: "저녁" },
+          { key: "night",   label: "🛏️ 자기 전 약", min: toMin(at.night), match: "자기" }
         ];
         const dayMap = getMedDay(today);
         const meds = getMedNames();
@@ -1281,7 +1289,61 @@
         unlockAudio();
         if (sGet("alarm_on") === "1") {
           sSet("alarm_on", "0");
-          updateMedAlarmBtn();
+          const DEFAULT_ALARM_TIMES = { morning: "07:00", lunch: "12:30", dinner: "18:30", night: "21:40" };
+      function getAlarmTimes() {
+        try {
+          const raw = sGet("alarm_times");
+          if (raw) return Object.assign({}, DEFAULT_ALARM_TIMES, JSON.parse(raw));
+        } catch (e) {}
+        return Object.assign({}, DEFAULT_ALARM_TIMES);
+      }
+      function fmtKorTime(hhmm) {
+        const [hStr, mStr] = (hhmm || "07:00").split(":");
+        const h = Number(hStr);
+        const m = Number(mStr);
+        const ap = h < 12 ? "오전" : "오후";
+        const h12 = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+        return ap + " " + h12 + ":" + String(m).padStart(2, "0");
+      }
+      function renderAlarmTimesText() {
+        const at = getAlarmTimes();
+        const el = document.getElementById("alarmTimesTxt");
+        if (el) {
+          el.textContent = "아침 " + fmtKorTime(at.morning) + " · 점심 " + fmtKorTime(at.lunch) + " · 저녁 " + fmtKorTime(at.dinner) + " · 밤 " + fmtKorTime(at.night);
+        }
+      }
+      renderAlarmTimesText();
+
+      const alarmTimeModalBackdrop = document.getElementById("alarmTimeModalBackdrop");
+      document.getElementById("editAlarmTimeBtn").onclick = () => {
+        const at = getAlarmTimes();
+        document.getElementById("timeMorning").value = at.morning;
+        document.getElementById("timeLunch").value = at.lunch;
+        document.getElementById("timeDinner").value = at.dinner;
+        document.getElementById("timeNight").value = at.night;
+        alarmTimeModalBackdrop.classList.add("show");
+      };
+      document.getElementById("alarmTimeCancelBtn").onclick = () => {
+        alarmTimeModalBackdrop.classList.remove("show");
+      };
+      alarmTimeModalBackdrop.onclick = (e) => {
+        if (e.target === alarmTimeModalBackdrop) alarmTimeModalBackdrop.classList.remove("show");
+      };
+      document.getElementById("alarmTimeSaveBtn").onclick = () => {
+        const next = {
+          morning: document.getElementById("timeMorning").value || "07:00",
+          lunch: document.getElementById("timeLunch").value || "12:30",
+          dinner: document.getElementById("timeDinner").value || "18:30",
+          night: document.getElementById("timeNight").value || "21:40"
+        };
+        sSet("alarm_times", JSON.stringify(next));
+        renderAlarmTimesText();
+        alarmTimeModalBackdrop.classList.remove("show");
+        showToast("알림 시간을 바꿨어요! ⏰");
+        checkMedAlarms();
+      };
+
+      updateMedAlarmBtn();
           showToast("약 알림을 껐어요");
           return;
         }
