@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>🩵 하루수첩</title>
+<meta name="theme-color" content="#1c7ed6">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="하루수첩">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    --bg: #f1f8ff;
+    --card: #ffffff;
+    --ink: #15202b;
+    --ink-soft: #4c5258;
+    --line: #b9daf8;
+    --accent: #1c7ed6;
+    --accent-soft: #e5f2ff;
+    --accent-text: #1864ab;
+    --ok: #1f8a4c;
+    --ok-bg: #e7f8ee;
+    --ok-border: #68c98e;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  body {
+    padding: calc(34px + env(safe-area-inset-top, 0px)) 14px calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .brand-name {
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .save-pill {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ok);
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* 날짜 바 */
+  .date-bar {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 10px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+  }
+
+  .date-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .nav-arrow {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .date-btn {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 18.5px;
+    font-weight: 800;
+    text-align: center;
+    padding: 6px 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .today-btn {
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 8px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* 큰 2개 탭 */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    border: 2px solid var(--line);
+    background: #fff;
+    color: var(--ink-soft);
+    border-radius: 16px;
+    padding: 14px 10px;
+    font-family: inherit;
+    font-size: 18.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  }
+
+  .panel { display: none; flex-direction: column; gap: 14px; }
+  .panel.active { display: flex; }
+
+  .card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    padding: 16px 15px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .badge {
+    font-size: 15px;
+    font-weight: 800;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .undo-btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .hidden { display: none !important; }
+
+  /* 약 카드 리스트 */
+  .med-guide {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    margin: 0 0 12px;
+    line-height: 1.45;
+  }
+
+  .med-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .med-card {
+    border: 2px solid var(--line);
+    background: #fafafa;
+    border-radius: 18px;
+    padding: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: all 0.15s ease;
+  }
+
+  .med-card.taken {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+  }
+
+  .med-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .med-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .med-mini-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mini-icon-btn {
+    border: none;
+    background: rgba(0,0,0,0.05);
+    color: var(--ink-soft);
+    font-size: 15px;
+    padding: 6px 9px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .med-check-btn {
+    width: 100%;
+    border: 2px solid var(--accent);
+    background: #fff;
+    color: var(--accent-text);
+    border-radius: 14px;
+    padding: 13px 12px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .med-card.taken .med-check-btn {
+    border-color: var(--ok);
+    background: var(--ok);
+    color: #fff;
+  }
+
+  /* 입력 폼 */
+  .add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .big-input {
+    width: 100%;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+    font-family: inherit;
+    font-size: 18px;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+  }
+
+  .big-input:focus { border-color: var(--accent); }
+
+  .big-add-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 13px 14px;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* 오늘 기록 */
+  .todo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .todo-card {
+    border: 2px solid var(--line);
+    background: #fafafa;
+    border-radius: 16px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .todo-card.done {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+  }
+
+  .todo-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .done-toggle {
+    border: 2px solid var(--accent);
+    background: #fff;
+    color: var(--accent-text);
+    border-radius: 12px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .todo-card.done .done-toggle {
+    border-color: var(--ok);
+    background: var(--ok);
+    color: #fff;
+  }
+
+  .todo-text {
+    font-size: 19px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .diary-box {
+    width: 100%;
+    min-height: 140px;
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: #fff;
+    resize: vertical;
+    outline: none;
+  }
+
+  .diary-box:focus { border-color: var(--accent); }
+
+  .empty-txt {
+    text-align: center;
+    padding: 18px 8px;
+    font-size: 16.5px;
+    color: var(--ink-soft);
+  }
+
+  .backup-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .sub-btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 12px 10px;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  /* 모달 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 390px;
+    background: #fff;
+    border-radius: 22px;
+    padding: 18px;
+    border: 2px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .cal-cell {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 2px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .cal-cell.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .cal-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .year-select {
+    font-size: 17px;
+    font-weight: 800;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+  }
+
+
+  .alarm-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .alarm-toggle-btn {
+    border: 2px solid var(--accent);
+    background: #fff;
+    color: var(--accent-text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 8px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .alarm-toggle-btn.on {
+    background: var(--accent);
+    color: #fff;
+  }
+  .alarm-times-txt {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+
+  .pending-banner {
+    background: #fff3bf;
+    border: 2.5px solid #f08c00;
+    border-radius: 18px;
+    padding: 13px 15px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #5c3400;
+    line-height: 1.45;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #222;
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 15.5px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top-header">
+      <div class="brand">
+        <span class="brand-icon">🩵</span>
+        <span class="brand-name">하루수첩</span>
+      </div>
+      <div class="save-pill">● 자동 저장 중</div>
+    </header>
+
+    <div class="date-bar">
+      <div class="date-nav">
+        <button type="button" class="nav-arrow" id="prevDayBtn" aria-label="어제">‹</button>
+        <button type="button" class="date-btn" id="dateBtn">2026. 12. 15. (화) ▾</button>
+        <button type="button" class="nav-arrow" id="nextDayBtn" aria-label="내일">›</button>
+      </div>
+      <button type="button" class="today-btn" id="todayBtn">오늘</button>
+    </div>
+
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab="meds">💊 약 먹기</button>
+      <button type="button" class="tab-btn" data-tab="diary">📝 오늘 기록</button>
+    </nav>
+
+    <!-- 1. 약 먹기 페이지 -->
+    <section class="panel active" id="panel-meds">
+      <div class="pending-banner hidden" id="pendingBanner"></div>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">💊 오늘 약 드셨나요?</h2>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="undo-btn hidden" id="medUndoBtn">↩️ 되돌리기</button>
+            <span class="badge" id="medBadge">0 / 4</span>
+          </div>
+        </div>
+        <p class="med-guide">약을 드신 뒤 아래 버튼을 누르시면 드신 시간이 바로 기록돼요.</p>
+        <div class="alarm-box">
+          <button type="button" class="alarm-toggle-btn" id="medAlarmBtn">🔕 약 알림 켜기</button>
+          <span class="alarm-times-txt">아침 8:30 · 점심 12:30 · 저녁 6:30 · 밤 9:40</span>
+        </div>
+        <div class="med-list" id="medList"></div>
+
+        <form class="add-form" id="medForm">
+          <input type="text" class="big-input" id="medInput" placeholder="약 이름 추가 (예: 혈압약, 비타민)" autocomplete="off">
+          <button type="submit" class="big-add-btn">➕ 약 추가하기</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. 오늘 기록 페이지 -->
+    <section class="panel" id="panel-diary">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">✅ 오늘 할 일</h2>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="undo-btn hidden" id="todoUndoBtn">↩️ 되돌리기</button>
+            <span class="badge" id="todoBadge">0 / 0</span>
+          </div>
+        </div>
+        <form class="add-form" id="todoForm" style="margin-top:0;">
+          <input type="text" class="big-input" id="todoInput" placeholder="오늘 할 일 적기 (예: 산책하기)" autocomplete="off">
+          <button type="submit" class="big-add-btn">➕ 할 일 추가하기</button>
+        </form>
+        <div class="todo-list" id="todoList"></div>
+        <div class="empty-txt hidden" id="todoEmpty">오늘 적힌 할 일이 아직 없어요.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">✍️ 오늘 한 줄 일기</h2>
+        </div>
+        <textarea class="diary-box" id="diaryBox" placeholder="오늘 있었던 일이나 기분을 편하게 적어보세요."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">💾 기록 보관하기</h2>
+        </div>
+        <div class="backup-row">
+          <button type="button" class="sub-btn" id="exportBtn">내 기록 저장</button>
+          <label class="sub-btn" style="cursor:pointer;">
+            기록 불러오기
+            <input type="file" id="importInput" accept="application/json" style="display:none;">
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 달력 모달 -->
+  <div class="modal-backdrop hidden" id="calModal">
+    <div class="modal-card">
+      <div class="cal-head-row">
+        <h3 class="modal-title">📅 날짜 고르기</h3>
+        <button type="button" class="mini-icon-btn" id="closeCalBtn">닫기 ✕</button>
+      </div>
+      <div class="cal-head-row">
+        <select class="year-select" id="calYearSel"></select>
+        <select class="year-select" id="calMonthSel"></select>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+
+  <!-- 수정 모달 -->
+  <div class="modal-backdrop hidden" id="editModal">
+    <div class="modal-card">
+      <div class="cal-head-row">
+        <h3 class="modal-title">✏️ 내용 고치기</h3>
+        <button type="button" class="mini-icon-btn" id="closeEditBtn">닫기 ✕</button>
+      </div>
+      <input type="text" class="big-input" id="editInput">
+      <button type="button" class="big-add-btn" id="saveEditBtn">고친 내용 저장</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">저장되었어요!</div>
+
+  <script>
+    (function () {
+      const PREFIX = "hs_sky_";
+      const DEFAULT_MEDS = ["🌅 아침 약", "☀️ 점심 약", "🌙 저녁 약", "🛏️ 자기 전 약"];
+      const MIN_YEAR = 2026, MAX_YEAR = 2065;
+      const WD = ["일", "월", "화", "수", "목", "금", "토"];
+
+      const mem = {};
+      function sGet(k) {
+        try { const v = localStorage.getItem(PREFIX + k); if (v !== null) return v; } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+      }
+      function sSet(k, v) {
+        mem[k] = String(v);
+        try { localStorage.setItem(PREFIX + k, String(v)); } catch (e) {}
+      }
+
+      function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+      function dateStr(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+      function nowTimeText() {
+        const d = new Date();
+        const h = d.getHours();
+        const m = pad2(d.getMinutes());
+        return (h < 12 ? "오전 " + (h === 0 ? 12 : h) : "오후 " + (h === 12 ? 12 : h - 12)) + ":" + m;
+      }
+
+      let currentDate = dateStr(new Date());
+      let activeTab = sGet("tab") === "diary" ? "diary" : "meds";
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+      }
+
+      // 탭 전환
+      function applyTab(t) {
+        activeTab = t;
+        sSet("tab", t);
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+        document.getElementById("panel-meds").classList.toggle("active", t === "meds");
+        document.getElementById("panel-diary").classList.toggle("active", t === "diary");
+      }
+      document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => applyTab(b.dataset.tab));
+
+      // 약 목록 관리
+      function getMedNames() {
+        const raw = sGet("med_names");
+        if (!raw) return DEFAULT_MEDS.slice();
+        try {
+          const arr = JSON.parse(raw);
+          return Array.isArray(arr) && arr.length ? arr : DEFAULT_MEDS.slice();
+        } catch (e) { return DEFAULT_MEDS.slice(); }
+      }
+      function saveMedNames(arr) { sSet("med_names", JSON.stringify(arr)); }
+
+      function getMedDay(date) {
+        try { return JSON.parse(sGet("med_day_" + date) || "{}") || {}; } catch (e) { return {}; }
+      }
+      function saveMedDay(date, obj) { sSet("med_day_" + date, JSON.stringify(obj)); }
+
+      // 되돌리기 (최대 3개, 새 추가·수정 시 비움)
+      function getTrash(kind) {
+        try {
+          const a = JSON.parse(sGet("trash_" + kind) || "[]");
+          return Array.isArray(a) ? a : [];
+        } catch (e) { return []; }
+      }
+      function pushTrash(kind, val) {
+        const a = getTrash(kind);
+        a.push(val);
+        while (a.length > 3) a.shift();
+        sSet("trash_" + kind, JSON.stringify(a));
+      }
+      function clearTrash(kind) { sSet("trash_" + kind, "[]"); }
+
+      // 할 일 관리
+      function getTodos(date) {
+        try {
+          const a = JSON.parse(sGet("todos_" + date) || "[]");
+          return Array.isArray(a) ? a : [];
+        } catch (e) { return []; }
+      }
+      function saveTodos(date, arr) { sSet("todos_" + date, JSON.stringify(arr)); }
+
+      // 수정 모달
+      let editCtx = null;
+      const editModal = document.getElementById("editModal");
+      const editInput = document.getElementById("editInput");
+      function openEdit(ctx, val) {
+        editCtx = ctx;
+        editInput.value = val;
+        editModal.classList.remove("hidden");
+        setTimeout(() => editInput.focus(), 50);
+      }
+      document.getElementById("closeEditBtn").onclick = () => editModal.classList.add("hidden");
+      document.getElementById("saveEditBtn").onclick = () => {
+        const v = editInput.value.trim();
+        if (!v || !editCtx) return;
+        if (editCtx.kind === "med") {
+          const names = getMedNames();
+          names[editCtx.idx] = v;
+          saveMedNames(names);
+          clearTrash("med");
+        } else if (editCtx.kind === "todo") {
+          const list = getTodos(currentDate);
+          if (list[editCtx.idx]) list[editCtx.idx].text = v;
+          saveTodos(currentDate, list);
+          clearTrash("todo");
+        }
+        editModal.classList.add("hidden");
+        renderAll();
+        showToast("고쳤어요!");
+      };
+
+      function renderAll() {
+        const p = currentDate.split("-");
+        const dt = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+        document.getElementById("dateBtn").textContent =
+          dt.getFullYear() + ". " + (dt.getMonth()+1) + ". " + dt.getDate() + ". (" + WD[dt.getDay()] + ") ▾";
+
+        // 약 렌더
+        const meds = getMedNames();
+        const dayMap = getMedDay(currentDate);
+        const medList = document.getElementById("medList");
+        medList.innerHTML = "";
+        let takenCount = 0;
+
+        meds.forEach((name, idx) => {
+          const rec = dayMap[name];
+          if (rec) takenCount++;
+          const card = document.createElement("div");
+          card.className = "med-card" + (rec ? " taken" : "");
+
+          const top = document.createElement("div");
+          top.className = "med-top";
+          const nm = document.createElement("div");
+          nm.className = "med-name";
+          nm.textContent = name;
+          const mBtns = document.createElement("div");
+          mBtns.className = "med-mini-btns";
+
+          const eBtn = document.createElement("button");
+          eBtn.type = "button";
+          eBtn.className = "mini-icon-btn";
+          eBtn.textContent = "✏️";
+          eBtn.onclick = () => openEdit({ kind: "med", idx }, name);
+
+          mBtns.appendChild(eBtn);
+          top.appendChild(nm);
+          top.appendChild(mBtns);
+
+          const chk = document.createElement("button");
+          chk.type = "button";
+          chk.className = "med-check-btn";
+          chk.textContent = rec ? ("⭕ 먹었어요 (" + rec + ") · 누르면 취소") : "누르면 '먹었어요' 기록";
+          chk.onclick = () => {
+            const map = getMedDay(currentDate);
+            if (map[name]) {
+              delete map[name];
+              showToast("기록을 취소했어요");
+            } else {
+              map[name] = nowTimeText();
+              showToast("⭕ 잘 드셨어요!");
+            }
+            saveMedDay(currentDate, map);
+            renderAll();
+          };
+
+          card.appendChild(top);
+          card.appendChild(chk);
+          medList.appendChild(card);
+        });
+        document.getElementById("medBadge").textContent = takenCount + " / " + meds.length;
+
+        const pBanner = document.getElementById("pendingBanner");
+        if (pBanner) {
+          const nowD = new Date();
+          const isToday = currentDate === dateStr(nowD);
+          const hmNow = nowD.getHours() * 60 + nowD.getMinutes();
+          const dueSlots = [
+            { min: 8 * 60 + 30, match: "아침" },
+            { min: 12 * 60 + 30, match: "점심" },
+            { min: 18 * 60 + 30, match: "저녁" },
+            { min: 21 * 60 + 40, match: "자기" }
+          ];
+          const missed = [];
+          if (isToday) {
+            dueSlots.forEach(sl => {
+              if (hmNow >= sl.min) {
+                const target = meds.find(m => m.includes(sl.match));
+                if (target && !dayMap[target]) missed.push(target);
+              }
+            });
+          }
+          if (missed.length) {
+            pBanner.textContent = "💊 아직 안 드신 약이 있어요: " + missed.join(", ");
+            pBanner.classList.remove("hidden");
+          } else {
+            pBanner.classList.add("hidden");
+          }
+        }
+
+        const mTrash = getTrash("med");
+        const medUndoBtn = document.getElementById("medUndoBtn");
+        medUndoBtn.classList.toggle("hidden", mTrash.length === 0);
+        medUndoBtn.textContent = "↩️ 되돌리기 (" + mTrash.length + ")";
+
+        // 할 일 렌더
+        const todos = getTodos(currentDate);
+        const todoList = document.getElementById("todoList");
+        todoList.innerHTML = "";
+        let doneCount = 0;
+        todos.forEach((item, idx) => {
+          if (item.done) doneCount++;
+          const card = document.createElement("div");
+          card.className = "todo-card" + (item.done ? " done" : "");
+
+          const top = document.createElement("div");
+          top.className = "todo-top";
+
+          const dTog = document.createElement("button");
+          dTog.type = "button";
+          dTog.className = "done-toggle";
+          dTog.textContent = item.done ? "⭕ 했어요" : "○ 아직 전";
+          dTog.onclick = () => {
+            const arr = getTodos(currentDate);
+            arr[idx].done = !arr[idx].done;
+            saveTodos(currentDate, arr);
+            renderAll();
+          };
+
+          const mBtns = document.createElement("div");
+          mBtns.className = "med-mini-btns";
+          const eBtn = document.createElement("button");
+          eBtn.type = "button";
+          eBtn.className = "mini-icon-btn";
+          eBtn.textContent = "✏️";
+          eBtn.onclick = () => openEdit({ kind: "todo", idx }, item.text);
+
+          const xBtn = document.createElement("button");
+          xBtn.type = "button";
+          xBtn.className = "mini-icon-btn";
+          xBtn.textContent = "✕";
+          xBtn.onclick = () => {
+            const arr = getTodos(currentDate);
+            const removed = arr.splice(idx, 1)[0];
+            saveTodos(currentDate, arr);
+            pushTrash("todo", removed);
+            renderAll();
+          };
+          mBtns.appendChild(eBtn);
+          mBtns.appendChild(xBtn);
+          top.appendChild(dTog);
+          top.appendChild(mBtns);
+
+          const txt = document.createElement("div");
+          txt.className = "todo-text";
+          txt.textContent = item.text;
+
+          card.appendChild(top);
+          card.appendChild(txt);
+          todoList.appendChild(card);
+        });
+        document.getElementById("todoEmpty").classList.toggle("hidden", todos.length > 0);
+        document.getElementById("todoBadge").textContent = doneCount + " / " + todos.length;
+
+        const tTrash = getTrash("todo");
+        const todoUndoBtn = document.getElementById("todoUndoBtn");
+        todoUndoBtn.classList.toggle("hidden", tTrash.length === 0);
+        todoUndoBtn.textContent = "↩️ 되돌리기 (" + tTrash.length + ")";
+
+        // 일기 렌더
+        document.getElementById("diaryBox").value = sGet("diary_" + currentDate) || "";
+      }
+
+      // 폼 & 버튼
+      document.getElementById("medForm").onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("medInput");
+        const v = inp.value.trim();
+        if (!v) return;
+        const arr = getMedNames();
+        if (!arr.includes(v)) arr.push(v);
+        saveMedNames(arr);
+        clearTrash("med");
+        inp.value = "";
+        renderAll();
+        showToast("약을 추가했어요!");
+      };
+
+      document.getElementById("medUndoBtn").onclick = () => {
+        const t = getTrash("med");
+        if (!t.length) return;
+        const back = t.pop();
+        sSet("trash_med", JSON.stringify(t));
+        const arr = getMedNames();
+        arr.push(back);
+        saveMedNames(arr);
+        renderAll();
+        showToast("다시 살려냈어요!");
+      };
+
+      document.getElementById("todoForm").onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("todoInput");
+        const v = inp.value.trim();
+        if (!v) return;
+        const arr = getTodos(currentDate);
+        arr.push({ text: v, done: false });
+        saveTodos(currentDate, arr);
+        clearTrash("todo");
+        inp.value = "";
+        renderAll();
+        showToast("할 일을 추가했어요!");
+      };
+
+      document.getElementById("todoUndoBtn").onclick = () => {
+        const t = getTrash("todo");
+        if (!t.length) return;
+        const back = t.pop();
+        sSet("trash_todo", JSON.stringify(t));
+        const arr = getTodos(currentDate);
+        arr.push(back);
+        saveTodos(currentDate, arr);
+        renderAll();
+        showToast("다시 살려냈어요!");
+      };
+
+      document.getElementById("diaryBox").addEventListener("input", (e) => {
+        sSet("diary_" + currentDate, e.target.value);
+      });
+
+      function shiftDay(delta) {
+        const p = currentDate.split("-");
+        const d = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10) + delta);
+        if (d.getFullYear() < MIN_YEAR || d.getFullYear() > MAX_YEAR) return;
+        currentDate = dateStr(d);
+        renderAll();
+      }
+      document.getElementById("prevDayBtn").onclick = () => shiftDay(-1);
+      document.getElementById("nextDayBtn").onclick = () => shiftDay(1);
+      document.getElementById("todayBtn").onclick = () => { currentDate = dateStr(new Date()); renderAll(); showToast("오늘로 왔어요!"); };
+
+      // 달력 모달
+      const calModal = document.getElementById("calModal");
+      const calYearSel = document.getElementById("calYearSel");
+      const calMonthSel = document.getElementById("calMonthSel");
+      for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
+        const o = document.createElement("option"); o.value = y; o.textContent = y + "년"; calYearSel.appendChild(o);
+      }
+      for (let m = 1; m <= 12; m++) {
+        const o = document.createElement("option"); o.value = m; o.textContent = m + "월"; calMonthSel.appendChild(o);
+      }
+      function drawCal() {
+        const y = parseInt(calYearSel.value, 10), m = parseInt(calMonthSel.value, 10);
+        const grid = document.getElementById("calGrid");
+        grid.innerHTML = "";
+        WD.forEach(w => {
+          const h = document.createElement("div");
+          h.style.cssText = "text-align:center;font-size:14px;font-weight:800;color:#666;padding-bottom:4px;";
+          h.textContent = w;
+          grid.appendChild(h);
+        });
+        const first = new Date(y, m - 1, 1).getDay();
+        const last = new Date(y, m, 0).getDate();
+        for (let i = 0; i < first; i++) grid.appendChild(document.createElement("div"));
+        for (let d = 1; d <= last; d++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const ds = y + "-" + pad2(m) + "-" + pad2(d);
+          btn.className = "cal-cell" + (ds === currentDate ? " active" : "");
+          btn.textContent = d;
+          btn.onclick = () => { currentDate = ds; calModal.classList.add("hidden"); renderAll(); };
+          grid.appendChild(btn);
+        }
+      }
+      calYearSel.onchange = drawCal;
+      calMonthSel.onchange = drawCal;
+      document.getElementById("dateBtn").onclick = () => {
+        const p = currentDate.split("-");
+        calYearSel.value = parseInt(p[0], 10);
+        calMonthSel.value = parseInt(p[1], 10);
+        drawCal();
+        calModal.classList.remove("hidden");
+      };
+      document.getElementById("closeCalBtn").onclick = () => calModal.classList.add("hidden");
+
+      // 백업
+      document.getElementById("exportBtn").onclick = () => {
+        const out = {};
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(PREFIX)) out[k] = localStorage.getItem(k);
+          }
+        } catch (e) {}
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "하루수첩_백업_" + dateStr(new Date()) + ".json";
+        a.click();
+        showToast("백업 파일을 저장했어요!");
+      };
+      document.getElementById("importInput").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            Object.keys(data).forEach(k => { try { localStorage.setItem(k, data[k]); } catch (err) {} });
+            renderAll();
+            showToast("기록을 불러왔어요!");
+          } catch (err) { showToast("올바른 파일이 아니에요"); }
+        };
+        r.readAsText(f);
+      };
+
+
+      // 약 먹기 시간 알림 (아침 8:30, 점심 12:30, 저녁 18:30, 밤 21:40)
+      const medAlarmBtn = document.getElementById("medAlarmBtn");
+      let audioCtx = null;
+      function unlockAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        } catch (e) {}
+      }
+      function playChime() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          [587.33, 880, 1046.5].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            g.gain.setValueAtTime(0.001, audioCtx.currentTime + i * 0.14);
+            g.gain.exponentialRampToValueAtTime(0.24, audioCtx.currentTime + i * 0.14 + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.14 + 0.38);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + i * 0.14);
+            osc.stop(audioCtx.currentTime + i * 0.14 + 0.4);
+          });
+        } catch (e) {}
+      }
+      function showMedBanner(title, body) {
+        let b = document.getElementById("medAlarmBanner");
+        if (!b) {
+          b = document.createElement("div");
+          b.id = "medAlarmBanner";
+          b.style.cssText = "position:fixed;top:18px;left:50%;transform:translateX(-50%);width:min(92vw,400px);background:#fff;border:3px solid var(--accent);border-radius:20px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,0.2);z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:12px;";
+          document.body.appendChild(b);
+        }
+        b.innerHTML = "";
+        const info = document.createElement("div");
+        info.innerHTML = "<div style='font-size:15px;font-weight:900;color:var(--accent-text);margin-bottom:3px;'></div><div style='font-size:18px;font-weight:800;color:var(--ink);'></div>";
+        info.children[0].textContent = title;
+        info.children[1].textContent = body;
+        const ok = document.createElement("button");
+        ok.type = "button";
+        ok.textContent = "확인";
+        ok.style.cssText = "border:none;background:var(--accent);color:#fff;font-size:16px;font-weight:800;padding:10px 15px;border-radius:12px;cursor:pointer;flex-shrink:0;";
+        ok.onclick = () => b.remove();
+        b.appendChild(info);
+        b.appendChild(ok);
+      }
+      function updateMedAlarmBtn() {
+        const on = sGet("alarm_on") === "1";
+        medAlarmBtn.classList.toggle("on", on);
+        medAlarmBtn.textContent = on ? "🔔 약 알림 켜짐" : "🔕 약 알림 켜기";
+      }
+      function fireMedNoti(title, body, tag) {
+        playChime();
+        try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 250]); } catch (e) {}
+        showMedBanner(title, body);
+        try {
+          if ("Notification" in window && Notification.permission === "granted") {
+            const opts = { body, icon: "./icon-192.png", vibrate: [250, 120, 250], tag, renotify: true };
+            if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+              navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)).catch(() => { try { new Notification(title, opts); } catch (e) {} });
+            } else {
+              try { new Notification(title, opts); } catch (e) {}
+            }
+          }
+        } catch (e) {}
+      }
+      function checkMedAlarms() {
+        if (sGet("alarm_on") !== "1") return;
+        const now = new Date();
+        const today = dateStr(now);
+        const hm = now.getHours() * 60 + now.getMinutes();
+        const slots = [
+          { key: "morning", label: "🌅 아침 약", min: 8 * 60 + 30, match: "아침" },
+          { key: "lunch",   label: "☀️ 점심 약", min: 12 * 60 + 30, match: "점심" },
+          { key: "dinner",  label: "🌙 저녁 약", min: 18 * 60 + 30, match: "저녁" },
+          { key: "night",   label: "🛏️ 자기 전 약", min: 21 * 60 + 40, match: "자기" }
+        ];
+        const dayMap = getMedDay(today);
+        const meds = getMedNames();
+        let fired = {};
+        try { fired = JSON.parse(sGet("alarm_fired_" + today) || "{}") || {}; } catch (e) {}
+        let changed = false;
+        slots.forEach(sl => {
+          if (hm >= sl.min && hm <= sl.min + 10 && !fired[sl.key]) {
+            const target = meds.find(m => m.includes(sl.match)) || sl.label;
+            if (!dayMap[target]) {
+              fired[sl.key] = 1;
+              changed = true;
+              fireMedNoti("💊 약 드실 시간이에요!", target + " 챙겨 드세요!", "haru-" + sl.key);
+            }
+          }
+        });
+        if (changed) sSet("alarm_fired_" + today, JSON.stringify(fired));
+      }
+      medAlarmBtn.onclick = () => {
+        unlockAudio();
+        if (sGet("alarm_on") === "1") {
+          sSet("alarm_on", "0");
+          updateMedAlarmBtn();
+          showToast("약 알림을 껐어요");
+          return;
+        }
+        sSet("alarm_on", "1");
+        updateMedAlarmBtn();
+        fireMedNoti("🔔 약 알림이 켜졌어요!", "아침·점심·저녁·밤 시간에 알려 드려요!", "haru-test");
+        try {
+          if ("Notification" in window && Notification.permission !== "granted" && typeof Notification.requestPermission === "function") {
+            Promise.resolve(Notification.requestPermission()).catch(() => {});
+          }
+        } catch (e) {}
+      };
+      updateMedAlarmBtn();
+      setInterval(checkMedAlarms, 20000);
+      setTimeout(checkMedAlarms, 1500);
+
+      applyTab(activeTab);
+      renderAll();
+    })();
+  </script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  });
+}
+</script>
+</body>
+</html>

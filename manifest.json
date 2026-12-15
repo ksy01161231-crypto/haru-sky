@@ -1,0 +1,32 @@
+{
+  "id": "/haru-sky/",
+  "name": "하루수첩",
+  "short_name": "하루수첩",
+  "description": "약 먹기와 오늘 기록을 쉽고 크게 쓰는 하루수첩",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f8ff",
+  "theme_color": "#1c7ed6",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
