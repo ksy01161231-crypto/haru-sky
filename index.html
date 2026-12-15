@@ -708,6 +708,58 @@
     </section>
   </div>
 
+  <!-- 알림 시간 수정 모달 -->
+  <div class="modal-backdrop hidden" id="alarmTimeModalBackdrop">
+    <div class="modal-card">
+      <div class="cal-head-row" style="margin-bottom:6px;">
+        <h3 style="margin:0; font-size:19px; font-weight:900;">⏰ 약 알림 시간 적기</h3>
+      </div>
+      <p style="margin:0 0 12px; font-size:14px; color:var(--ink-soft);">오전/오후를 누르고 시·분을 직접 적어 주세요.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:16.5px; font-weight:800; white-space:nowrap;">🌅 아침</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <button type="button" class="alarm-toggle-btn" id="ap_morning" data-ap="am" style="padding:8px 10px; font-size:14.5px;">오전</button>
+            <input type="number" inputmode="numeric" id="hr_morning" min="1" max="12" class="big-input" style="width:54px; padding:8px 4px; text-align:center; font-size:17px;" aria-label="시">
+            <span style="font-weight:900; font-size:17px;">:</span>
+            <input type="number" inputmode="numeric" id="mn_morning" min="0" max="59" class="big-input" style="width:54px; padding:8px 4px; text-align:center; font-size:17px;" aria-label="분">
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:16.5px; font-weight:800; white-space:nowrap;">☀️ 점심</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <button type="button" class="alarm-toggle-btn" id="ap_lunch" data-ap="am" style="padding:8px 10px; font-size:14.5px;">오전</button>
+            <input type="number" inputmode="numeric" id="hr_lunch" min="1" max="12" class="big-input" style="width:54px; padding:8px 4px; text-align:center; font-size:17px;" aria-label="시">
+            <span style="font-weight:900; font-size:17px;">:</span>
+            <input type="number" inputmode="numeric" id="mn_lunch" min="0" max="59" class="big-input" style="width:54px; padding:8px 4px; text-align:center; font-size:17px;" aria-label="분">
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:16.5px; font-weight:800; white-space:nowrap;">🌙 저녁</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <button type="button" class="alarm-toggle-btn" id="ap_dinner" data-ap="am" style="padding:8px 10px; font-size:14.5px;">오전</button>
+            <input type="number" inputmode="numeric" id="hr_dinner" min="1" max="12" class="big-input" style="width:54px; padding:8px 4px; text-align:center; font-size:17px;" aria-label="시">
+            <span style="font-weight:900; font-size:17px;">:</span>
+            <input type="number" inputmode="numeric" id="mn_dinner" min="0" max="59" class="big-input" style="width:54px; padding:8px 4px; text-align:center; font-size:17px;" aria-label="분">
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:16.5px; font-weight:800; white-space:nowrap;">🛏️ 자기 전</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <button type="button" class="alarm-toggle-btn" id="ap_night" data-ap="am" style="padding:8px 10px; font-size:14.5px;">오전</button>
+            <input type="number" inputmode="numeric" id="hr_night" min="1" max="12" class="big-input" style="width:54px; padding:8px 4px; text-align:center; font-size:17px;" aria-label="시">
+            <span style="font-weight:900; font-size:17px;">:</span>
+            <input type="number" inputmode="numeric" id="mn_night" min="0" max="59" class="big-input" style="width:54px; padding:8px 4px; text-align:center; font-size:17px;" aria-label="분">
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="big-add-btn" id="alarmTimeCancelBtn" style="flex:1; background:#e9ecef; color:#343a40;">취소</button>
+        <button type="button" class="big-add-btn" id="alarmTimeSaveBtn" style="flex:1;">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 달력 모달 -->
   <div class="modal-backdrop hidden" id="calModal">
     <div class="modal-card">
@@ -1328,36 +1380,78 @@
         const at = getAlarmTimes();
         const el = document.getElementById("alarmTimesTxt");
         if (el) {
-          el.textContent = "아침 " + fmtKorTime(at.morning) + " · 점심 " + fmtKorTime(at.lunch) + " · 저녁 " + fmtKorTime(at.dinner) + " · 밤 " + fmtKorTime(at.night);
+          el.style.lineHeight = "1.55";
+          el.innerHTML =
+            "아침 " + fmtKorTime(at.morning) + " · 점심 " + fmtKorTime(at.lunch) +
+            "<br>저녁 " + fmtKorTime(at.dinner) + " · 밤 " + fmtKorTime(at.night);
         }
       }
       renderAlarmTimesText();
 
+      const alarmKeys = ["morning", "lunch", "dinner", "night"];
+      alarmKeys.forEach(k => {
+        const apBtn = document.getElementById("ap_" + k);
+        apBtn.onclick = () => {
+          const isPm = apBtn.dataset.ap === "pm";
+          apBtn.dataset.ap = isPm ? "am" : "pm";
+          apBtn.textContent = isPm ? "오전" : "오후";
+          apBtn.classList.toggle("on", !isPm);
+        };
+      });
+      function fillTimeRow(k, hhmm) {
+        const [hStr, mStr] = (hhmm || "07:00").split(":");
+        const h24 = Number(hStr);
+        const m = Number(mStr);
+        const isPm = h24 >= 12;
+        const h12 = h24 === 0 ? 12 : (h24 > 12 ? h24 - 12 : h24);
+        const apBtn = document.getElementById("ap_" + k);
+        apBtn.dataset.ap = isPm ? "pm" : "am";
+        apBtn.textContent = isPm ? "오후" : "오전";
+        apBtn.classList.toggle("on", isPm);
+        document.getElementById("hr_" + k).value = String(h12);
+        document.getElementById("mn_" + k).value = String(m).padStart(2, "0");
+      }
+      function readTimeRow(k, fallback) {
+        const ap = document.getElementById("ap_" + k).dataset.ap;
+        let h12 = parseInt(document.getElementById("hr_" + k).value, 10);
+        let m = parseInt(document.getElementById("mn_" + k).value, 10);
+        if (isNaN(h12) || h12 < 1 || h12 > 12) return fallback;
+        if (isNaN(m) || m < 0 || m > 59) m = 0;
+        let h24 = h12;
+        if (ap === "am") {
+          if (h24 === 12) h24 = 0;
+        } else {
+          if (h24 < 12) h24 += 12;
+        }
+        return String(h24).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+      }
+
       const alarmTimeModalBackdrop = document.getElementById("alarmTimeModalBackdrop");
       document.getElementById("editAlarmTimeBtn").onclick = () => {
         const at = getAlarmTimes();
-        document.getElementById("timeMorning").value = at.morning;
-        document.getElementById("timeLunch").value = at.lunch;
-        document.getElementById("timeDinner").value = at.dinner;
-        document.getElementById("timeNight").value = at.night;
-        alarmTimeModalBackdrop.classList.add("show");
+        fillTimeRow("morning", at.morning);
+        fillTimeRow("lunch", at.lunch);
+        fillTimeRow("dinner", at.dinner);
+        fillTimeRow("night", at.night);
+        alarmTimeModalBackdrop.classList.remove("hidden");
       };
       document.getElementById("alarmTimeCancelBtn").onclick = () => {
-        alarmTimeModalBackdrop.classList.remove("show");
+        alarmTimeModalBackdrop.classList.add("hidden");
       };
       alarmTimeModalBackdrop.onclick = (e) => {
-        if (e.target === alarmTimeModalBackdrop) alarmTimeModalBackdrop.classList.remove("show");
+        if (e.target === alarmTimeModalBackdrop) alarmTimeModalBackdrop.classList.add("hidden");
       };
       document.getElementById("alarmTimeSaveBtn").onclick = () => {
         const next = {
-          morning: document.getElementById("timeMorning").value || "07:00",
-          lunch: document.getElementById("timeLunch").value || "12:30",
-          dinner: document.getElementById("timeDinner").value || "18:30",
-          night: document.getElementById("timeNight").value || "21:40"
+          morning: readTimeRow("morning", "07:00"),
+          lunch: readTimeRow("lunch", "12:30"),
+          dinner: readTimeRow("dinner", "18:30"),
+          night: readTimeRow("night", "21:40")
         };
         sSet("alarm_times", JSON.stringify(next));
+        sSet("alarm_fired_" + dateStr(new Date()), "{}");
         renderAlarmTimesText();
-        alarmTimeModalBackdrop.classList.remove("show");
+        alarmTimeModalBackdrop.classList.add("hidden");
         showToast("알림 시간을 바꿨어요! ⏰");
         checkMedAlarms();
       };
