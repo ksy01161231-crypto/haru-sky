@@ -4,14 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🩵 하루수첩</title>
-<meta name="theme-color" content="#1c7ed6">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="하루수첩">
-<meta name="mobile-web-app-capable" content="yes">
 <style>
   :root {
     --bg: #f1f8ff;
@@ -1464,12 +1456,141 @@
       renderAll();
     })();
   </script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function() {
-    navigator.serviceWorker.register("./sw.js").catch(function() {});
-  });
-}
-</script>
+
+  <!-- BGM & 음량 조절 위젯 -->
+  <style>
+    .bgm-fab-wrap {
+      position: fixed;
+      right: 14px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-direction: row-reverse;
+    }
+    .bgm-fab {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(100, 170, 230, 0.7);
+      background: rgba(255, 255, 255, 0.92);
+      color: #1f64a6;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+    .bgm-panel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #243647;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(100, 170, 230, 0.65);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .bgm-panel.hidden { display: none !important; }
+    .bgm-toggle-btn {
+      border: none;
+      background: #e5f2ff;
+      color: #1f64a6;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .bgm-range {
+      width: 82px;
+      accent-color: #4b9ae0;
+      cursor: pointer;
+    }
+  </style>
+  <div class="bgm-fab-wrap">
+    <button type="button" class="bgm-fab" id="bgmFabBtn" aria-label="배경음 조절">🎵</button>
+    <div class="bgm-panel hidden" id="bgmPanel">
+      <button type="button" class="bgm-toggle-btn" id="bgmToggleBtn">🔊 켜짐</button>
+      <input type="range" class="bgm-range" id="bgmVolRange" min="0" max="100" value="20" aria-label="배경음 크기" />
+      <span id="bgmVolTxt" style="min-width:30px; text-align:right;">20%</span>
+    </div>
+  </div>
+  <audio id="appBgmAudio" src="./bgm.mp3" loop preload="auto"></audio>
+  <script>
+    (function () {
+      const ON_KEY = "harusky_bgm_on";
+      const VOL_KEY = "harusky_bgm_vol";
+      const audio = document.getElementById("appBgmAudio");
+      const fab = document.getElementById("bgmFabBtn");
+      const panel = document.getElementById("bgmPanel");
+      const toggleBtn = document.getElementById("bgmToggleBtn");
+      const range = document.getElementById("bgmVolRange");
+      const volTxt = document.getElementById("bgmVolTxt");
+      let isOn = true;
+      let vol = 20;
+      try {
+        if (localStorage.getItem(ON_KEY) === "0") isOn = false;
+        const sv = Number(localStorage.getItem(VOL_KEY));
+        if (!isNaN(sv) && sv >= 0 && sv <= 100 && localStorage.getItem(VOL_KEY) !== null) vol = sv;
+      } catch (e) {}
+      audio.volume = vol / 100;
+      range.value = String(vol);
+      volTxt.textContent = vol + "%";
+      function syncUi() {
+        fab.textContent = isOn && vol > 0 ? "🎵" : "🔇";
+        toggleBtn.textContent = isOn ? "🔊 켜짐" : "🔇 꺼짐";
+      }
+      function tryPlay() {
+        if (!isOn) return;
+        audio.volume = vol / 100;
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => {});
+      }
+      syncUi();
+      function firstTouch() {
+        tryPlay();
+        window.removeEventListener("pointerdown", firstTouch);
+        window.removeEventListener("touchstart", firstTouch);
+      }
+      window.addEventListener("pointerdown", firstTouch, { passive: true });
+      window.addEventListener("touchstart", firstTouch, { passive: true });
+      fab.addEventListener("click", (e) => {
+        e.stopPropagation();
+        panel.classList.toggle("hidden");
+        tryPlay();
+      });
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        isOn = !isOn;
+        try { localStorage.setItem(ON_KEY, isOn ? "1" : "0"); } catch (err) {}
+        if (isOn) tryPlay(); else audio.pause();
+        syncUi();
+      });
+      range.addEventListener("input", () => {
+        vol = Number(range.value);
+        volTxt.textContent = vol + "%";
+        audio.volume = vol / 100;
+        try { localStorage.setItem(VOL_KEY, String(vol)); } catch (err) {}
+        if (vol > 0 && !isOn) {
+          isOn = true;
+          try { localStorage.setItem(ON_KEY, "1"); } catch (err) {}
+        }
+        if (isOn && audio.paused) tryPlay();
+        syncUi();
+      });
+      document.addEventListener("click", (e) => {
+        if (!panel.contains(e.target) && e.target !== fab) panel.classList.add("hidden");
+      });
+    })();
+  </script>
 </body>
 </html>
